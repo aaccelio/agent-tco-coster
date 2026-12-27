@@ -5,7 +5,7 @@
   const state = {
     params: C.collectDefaults(),
     statuses: Object.fromEntries(C.COMPONENTS.map(c => [c.id, c.status])),
-    tab: 'volumes',
+    tab: 'projection',
     sum: null
   };
 
@@ -249,7 +249,8 @@
     if (el) {
       const id = el.dataset.driver || el.dataset.price;
       const def = C.driverById(id) || C.priceById(id);
-      state.params[id] = def && def.type === 'select' ? el.value : Number(el.value);
+      if (!def) return;
+      state.params[id] = C.normalizeValue(def, el.value);
       render();
       return;
     }

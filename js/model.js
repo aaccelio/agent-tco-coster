@@ -57,7 +57,8 @@
     const paygEUR = totalCredits * num(p.payg_price_per_credit) * fx;
     const packs = totalCredits > EPS ? Math.ceil(totalCredits / Math.max(EPS, num(p.prepaid_pack_credits))) : 0;
     const prepaidEUR = packs * num(p.prepaid_pack_price) * fx;
-    const modeEUR = p.billing_mode === 'prepaid' ? prepaidEUR : paygEUR;
+    const modeEUR = p.billing_mode === 'prepaid' ? prepaidEUR : (p.billing_mode === 'compare' ? Math.min(paygEUR, prepaidEUR) : paygEUR);
+    const appliedMode = p.billing_mode === 'compare' ? (paygEUR <= prepaidEUR ? 'payg' : 'prepaid') : p.billing_mode;
     const share = part => totalCredits > EPS ? modeEUR * part / totalCredits : 0;
     addLine('credits_tokens', share(cTokens), { credits: cTokens, creditsIn: cTokIn, creditsOut: cTokOut, creditsFixed: cFixed });
     addLine('credits_agent_actions', share(cActions), { credits: cActions });
@@ -81,7 +82,7 @@
       credits: { tokensIn, tokensOut, cTokIn, cTokOut, cFixed, cTokens, cActions, cAI, totalCredits },
       messages, gb, ramp,
       users: usersPA + usersPAF + usersM365 + usersCS,
-      billing: { paygEUR, prepaidEUR, packs, mode: p.billing_mode }
+      billing: { paygEUR, prepaidEUR, packs, mode: p.billing_mode, appliedMode, modeEUR }
     };
   }
 
@@ -144,7 +145,7 @@
     const perTerminal = num(p.terminals) > EPS ? runAnnual / num(p.terminals) : null;
     const storageRunAnnual = lineAmount(last, 'storage_dataverse') * 12;
     const licensesPARunAnnual = lineAmount(last, 'license_pa_premium') * 12;
-    const creditsEURRunAnnual = last.billing.mode === 'prepaid' ? last.billing.prepaidEUR * 12 : last.billing.paygEUR * 12;
+    const creditsEURRunAnnual = last.billing.modeEUR * 12;
 
     return {
       proj, last, year1, runAnnual, tco: proj.total,

@@ -68,4 +68,15 @@ assert.ok(sens[1].runAnnual > sens[0].runAnnual, 'more messages → higher cost'
 const grid = M.savingsGrid(Object.assign({}, p6, { opex_base: 1000000, savings_target_rate: 0.05 }), [0, 1], [0, 1]);
 close(grid[1]['real_1'].savings, 50000, 1e-9, 'grid savings 100%×100%');
 
+const compare = M.computeMonth(Object.assign({}, p, { billing_mode: 'compare' }), 1);
+close(compare.billing.modeEUR, Math.min(compare.billing.paygEUR, compare.billing.prepaidEUR), 1e-12, 'compare uses cheapest billing');
+assert.ok(['payg', 'prepaid'].includes(compare.billing.appliedMode), 'compare exposes applied mode');
+const compareHigh = M.computeMonth(Object.assign({}, p, { billing_mode: 'compare', messages_per_month: 50000 }), 1);
+assert.strictEqual(compareHigh.billing.appliedMode, 'prepaid', 'compare selects prepaid at high volume');
+
+assert.strictEqual(C.normalizeValue(C.driverById('pa_premium_users'), -4), 0, 'driver minimum enforced');
+assert.strictEqual(C.normalizeValue(C.driverById('horizon_years'), 99), 10, 'driver maximum enforced');
+assert.strictEqual(C.normalizeValue(C.driverById('pa_premium_users'), 3.6), 4, 'integer driver rounded');
+assert.strictEqual(C.normalizeValue(C.driverById('billing_mode'), 'invalid'), 'payg', 'invalid select falls back');
+
 console.log('All generic model tests passed.');

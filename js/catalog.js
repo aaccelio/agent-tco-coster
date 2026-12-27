@@ -17,7 +17,7 @@
     { id: 'prepaid_pack_price', group: 'credits', label: 'Prix du pack prépayé', price: 200, unit: '$/pack/mois', currency: 'USD', source: 'Microsoft Learn — Copilot Credits capacity', status: 'to-verify', link: 'https://learn.microsoft.com/en-us/power-platform/admin/manage-copilot-studio-copilot-credits-capacity', note: '$200 par pack de 25 000 crédits et par mois.' },
     { id: 'payg_capacity_price', group: 'credits', label: 'Capacité tenant PAYG (par unité)', price: 200, unit: '$/mois', currency: 'USD', source: 'Microsoft Learn — Copilot Credits capacity', status: 'to-verify', link: 'https://learn.microsoft.com/en-us/power-platform/admin/manage-copilot-studio-copilot-credits-capacity', note: '$200/mois par unité de 25 000 crédits de capacité tenant.' },
     { id: 'credits_per_1k_input', group: 'credits', label: 'Taux — crédits / 1 000 tokens INPUT', price: 1.5, unit: 'crédits/1k tok', currency: null, source: 'Microsoft Learn — message management', status: 'to-verify', link: 'https://learn.microsoft.com/en-us/microsoft-copilot-studio/requirements-messages-management', note: 'Input = meta prompt + RAG + historique + saisie utilisateur.' },
-    { id: 'credits_per_1k_output', group: 'credits', label: 'Taux — crédits / 1 000 tokens OUTPUT', price: 3.0, unit: 'crédits/1k tok', currency: null, source: 'Microsoft Learn — message management', status: 'to-verify', link: 'https://learn.microsoft.com/en-us/microsoft-copilot-studio/requirements-messages-management', note: 'Le output est généralement tarifé plus cher que l\'input.' },
+    { id: 'credits_per_1k_output', group: 'credits', label: 'Taux — crédits / 1 000 tokens OUTPUT', price: 1.5, unit: 'crédits/1k tok', currency: null, source: 'Microsoft Learn — message management', status: 'to-verify', link: 'https://learn.microsoft.com/en-us/microsoft-copilot-studio/requirements-messages-management', note: 'Valeur alignée sur le classeur de référence ; un tarif OUTPUT différentié reste à vérifier contractuellement.' },
     { id: 'fixed_credits_per_message', group: 'credits', label: 'Crédits fixes d\'orchestration / message', price: 0, unit: 'crédits/message', currency: null, source: 'Microsoft Learn — orchestration agent', status: 'to-verify', note: 'Certaines actions agent consomment un montant fixe par message.' },
     { id: 'credits_per_agent_action', group: 'credits', label: 'Crédits par action agent-flow', price: 0.13, unit: 'crédits/action', currency: null, source: 'Microsoft Learn — billing rates', status: 'to-verify', link: 'https://learn.microsoft.com/en-us/microsoft-copilot-studio/requirements-messages-management', note: 'Uniquement si l\'orchestration est en agent flow.' },
     { id: 'ai_builder_credits_per_item', group: 'credits', label: 'Crédits AI Builder / item', price: 1, unit: 'crédits/item', currency: null, source: 'Microsoft Learn — AI Builder message management', status: 'to-verify', link: 'https://learn.microsoft.com/en-us/ai-builder/message-management', note: 'AI Builder n\'est pas gratuit.' },
@@ -126,6 +126,22 @@
     { id: 'high', label: 'Haut — volume × 2', volumeFactor: 2 }
   ];
 
+  function normalizeValue(def, value) {
+    if (!def) return value;
+    if (def.type === 'select') {
+      const option = def.options.map(String).find(o => o === String(value));
+      return option === undefined ? String(def.value) : option;
+    }
+    const fallback = def.value !== undefined ? def.value : (def.price !== undefined ? def.price : 0);
+    const n = Number(value);
+    if (!Number.isFinite(n)) return fallback;
+    let normalized = n;
+    if (def.min !== undefined) normalized = Math.max(def.min, normalized);
+    if (def.max !== undefined) normalized = Math.min(def.max, normalized);
+    if (def.step !== undefined && def.step >= 1 && Number.isInteger(def.step)) normalized = Math.round(normalized);
+    return normalized;
+  }
+
   function collectDefaults() {
     const p = {};
     for (const d of DRIVERS) p[d.id] = d.value;
@@ -137,5 +153,5 @@
   function priceById(id) { return PRICES.find(x => x.id === id); }
   function lineById(id) { return LINES.find(l => l.id === id); }
 
-  return { PRICE_GROUPS, PRICES, DRIVER_GROUPS, DRIVERS, LINES, COMPONENTS, SCENARIOS, collectDefaults, driverById, priceById, lineById };
+  return { PRICE_GROUPS, PRICES, DRIVER_GROUPS, DRIVERS, LINES, COMPONENTS, SCENARIOS, collectDefaults, normalizeValue, driverById, priceById, lineById };
 });
