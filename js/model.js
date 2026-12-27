@@ -418,7 +418,7 @@
       const prepaidEUR = packs * num(common.prepaid_pack_price) * fx * inflationFactor;
       const modeEUR = common.billing_mode === 'prepaid' ? prepaidEUR : (common.billing_mode === 'compare' ? Math.min(paygEUR, prepaidEUR) : paygEUR);
       const appliedMode = common.billing_mode === 'compare' ? (paygEUR <= prepaidEUR ? 'payg' : 'prepaid') : common.billing_mode;
-      const capacityEUR = num(common.payg_capacity_units) * num(common.payg_capacity_price) * fx * inflationFactor;
+      const capacityEUR = excluded('copilot_credits') ? 0 : num(common.payg_capacity_units) * num(common.payg_capacity_price) * fx * inflationFactor;
       const sharedTotal = modeEUR + capacityEUR;
       const lineMap = new Map(CATALOG.LINES.map(line => [line.id, {
         id: line.id, label: line.label, component: line.component, category: line.category,
@@ -564,7 +564,11 @@
     close('Portefeuille — lignes de crédits = facturation commune', month.creditConsumptionEUR, month.billing.modeEUR);
     close('Portefeuille — crédits bruts = inclus + facturables', month.credits.includedCredits + month.credits.billableCredits, month.credits.totalCredits);
     close('Portefeuille — NPV = somme des mois', summary.proj.months.reduce((sum, item) => sum + item.npv, 0), summary.tcoNpv);
-    record('Portefeuille — mutualisation ≤ calculs séparés', summary.tco <= summary.separateTco + EPS, summary.tco, summary.separateTco);
+    if (summary.last.billing.mode === 'compare') {
+      record('Portefeuille — arbitrage mode commun vs modes individuels', Number.isFinite(summary.tco) && Number.isFinite(summary.separateTco), summary.tco, summary.separateTco);
+    } else {
+      record('Portefeuille — mutualisation ≤ calculs séparés', summary.tco <= summary.separateTco + EPS, summary.tco, summary.separateTco);
+    }
     return { checks, ok: checks.every(check => check.ok) };
   }
 

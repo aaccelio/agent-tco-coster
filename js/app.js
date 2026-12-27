@@ -347,7 +347,7 @@
       ${kpis}
       <div class="panel" style="margin-top:16px"><h3>Agents et ventilation des coûts communs</h3>
         <table><tr><th scope="col">Agent</th><th scope="col" class="num">Messages/mois</th><th scope="col" class="num">Crédits facturables/an</th><th scope="col" class="num">Run-rate ventilé</th><th scope="col" class="num">TCO ventilé</th><th scope="col" class="num">NPV ventilée</th><th scope="col">Action</th></tr>${profileRows}</table>
-        <p class="legend">Les coûts directs restent propres à chaque agent. Les crédits et la capacité commune sont ventilés au prorata des crédits facturables, ou à parts égales si la consommation est nulle. La somme des agents est contrôlée égale au total du portefeuille.</p>
+        <p class="legend">Les coûts directs restent propres à chaque agent. Les crédits et la capacité commune sont ventilés au prorata des crédits facturables, ou à parts égales si la consommation est nulle. En mode compare, une économie négative est possible si les agents auraient choisi des modes différents séparément : cet arbitrage est explicité, pas compté comme une incohérence.</p>
       </div>
       <div class="panel"><h3>Projection mutualisée</h3>
         <table><tr><th scope="col">Année</th><th scope="col" class="num">Crédits bruts</th><th scope="col" class="num">Crédits facturables</th><th scope="col" class="num">Total nominal €</th><th scope="col" class="num">NPV €</th></tr>${yearRows}</table>
@@ -392,7 +392,7 @@
         <li>Aucun prix, quota, région, licence ou fonction n’est annoncé sans preuve : les éléments « à vérifier » nécessitent un test ciblé dans le tenant.</li>
         <li>Les crédits inclus M365 sont déduits uniquement lorsque leur capacité contractuelle est renseignée, et sont plafonnés à la consommation brute.</li>
         <li>Le mode compare affiche PAYG et prépayé puis retient explicitement le moins cher du mois ; le mode appliqué est visible dans les KPI et les exports.</li>
-        <li>Par défaut, les crédits prépayés sont réinitialisés chaque mois. Le report intégral est une hypothèse de cumul à valider contractuellement.</li>
+        <li>Par défaut, les crédits prépayés sont réinitialisés chaque mois. Le mode full cumule les crédits et les packs facturés mensuellement ; cette hypothèse est à valider contractuellement.</li>
         <li>Le facteur hors PROD s’applique aux crédits et au stockage de chaque environnement supplémentaire ; les coûts fixes hors PROD sont saisis séparément et les licences utilisateurs ne sont pas dupliquées.</li>
         <li>L’inflation est composée mensuellement à partir du mois 2. La NPV actualise les coûts en fin de mois ; les bénéfices et ROI run-rate restent nominaux.</li>
         <li>Les volumes et profils de tokens sont des hypothèses à mesurer sur le pilote, jamais des extrapolations.</li>

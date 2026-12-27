@@ -171,4 +171,21 @@ assert.strictEqual(M.summarizePortfolio([], portfolioParams, {}), null, 'empty p
 const portfolioConsistency = M.validatePortfolioConsistency(portfolioProfiles, portfolioParams, {});
 assert.ok(portfolioConsistency.ok, JSON.stringify(portfolioConsistency.checks.filter(c => !c.ok)));
 
+const comparePortfolioParams = Object.assign({}, portfolioParams, { billing_mode: 'compare' });
+const heterogeneousProfiles = [
+  { name: 'Faible', params: Object.assign({}, portfolioParams, { messages_per_month: 1000 }) },
+  { name: 'Fort', params: Object.assign({}, portfolioParams, { messages_per_month: 5000 }) }
+];
+const heterogeneous = M.summarizePortfolio(heterogeneousProfiles, comparePortfolioParams, {});
+close(heterogeneous.tco, 7200, 1e-12, 'common compare mode portfolio cost');
+close(heterogeneous.separateTco, 6000, 1e-12, 'individual compare modes baseline');
+close(heterogeneous.mutualizationSavingTco, -1200, 1e-12, 'negative mutualization is explicit');
+assert.ok(M.validatePortfolioConsistency(heterogeneousProfiles, comparePortfolioParams, {}).ok, 'compare arbitration is not an inconsistency');
+
+const capacityParams = Object.assign({}, portfolioParams, { payg_capacity_units: 2, payg_capacity_price: 200 });
+const capacityExcluded = M.summarizePortfolio(portfolioProfiles, capacityParams, { copilot_credits: 'écarté' });
+close(capacityExcluded.last.billing.capacityEUR, 0, 1e-12, 'excluded common capacity cost');
+close(capacityExcluded.last.agents.reduce((sum, agent) => sum + agent.capacityCost, 0), 0, 1e-12, 'excluded capacity not allocated to agents');
+assert.ok(M.validatePortfolioConsistency(portfolioProfiles, capacityParams, { copilot_credits: 'écarté' }).ok, 'excluded capacity consistency');
+
 console.log('All generic model tests passed.');

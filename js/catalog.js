@@ -87,7 +87,7 @@
 
     { id: 'horizon_years', group: 'params', label: 'Horizon de projection', value: 3, unit: 'ans', min: 1, max: 10, step: 1, integer: true, source: 'Cas d\'usage', status: 'provided', note: 'Durée du TCO projeté.' },
     { id: 'billing_mode', group: 'params', label: 'Mode de facturation des crédits', value: 'payg', type: 'select', options: ['payg', 'prepaid', 'compare'], source: 'App', status: 'app', note: 'payg = au crédit ; prepaid = packs 25k ; compare = affiche les deux et retient le moins cher.' },
-    { id: 'prepaid_rollover', group: 'params', label: 'Report des crédits prépayés', value: 'none', type: 'select', options: ['none', 'full'], source: 'Hypothèse de modélisation', status: 'hypothesis', note: 'none = capacité réinitialisée chaque mois ; full = report intégral du cumul, à valider contractuellement.' },
+    { id: 'prepaid_rollover', group: 'params', label: 'Report des crédits prépayés', value: 'none', type: 'select', options: ['none', 'full'], source: 'Hypothèse de modélisation', status: 'hypothesis', note: 'none = capacité réinitialisée chaque mois ; full = cumul des crédits et des packs facturés mensuellement, à valider contractuellement.' },
     { id: 'payg_capacity_units', group: 'params', label: 'Unités de capacité tenant PAYG', value: 0, unit: 'unités', min: 0, step: 1, integer: true, source: 'Configuration tenant', status: 'to-verify', note: '0 = crédits facturés purement à la consommation.' },
     { id: 'terminals', group: 'params', label: 'Périmètre métier (terminaux / dossiers / sites)', value: 0, unit: 'unités', min: 0, step: 1, integer: true, source: 'Cas d\'usage', status: 'provided', note: 'Uniquement pour l\'économie unitaire par périmètre.' },
 

@@ -113,7 +113,7 @@ assert.ok(content.innerHTML.includes('Aucun agent dans le portefeuille'), 'empty
 
 goTab('sources');
 assert.ok(content.innerHTML.includes('crédits inclus M365'), 'included capacity rule renders');
-assert.ok(content.innerHTML.includes('report intégral'), 'rollover rule renders');
+assert.ok(content.innerHTML.includes('mode full cumule'), 'rollover rule renders');
 
 const inputHandlers = content.listeners.input || [];
 assert.strictEqual(inputHandlers.length, 1, 'input handler registered');
