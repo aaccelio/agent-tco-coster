@@ -1,0 +1,18 @@
+{
+  "name": "agent-tco-coster",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Modèle TCO générique et portefeuille multi-agents pour la stack Copilot Studio",
+  "scripts": {
+    "test": "node test/model.test.js && node test/io.test.js && node test/fixture.test.js && node test/consistency.test.js && node test/ui.smoke.js",
+    "test:model": "node test/model.test.js",
+    "test:io": "node test/io.test.js",
+    "test:fixtures": "node test/fixture.test.js",
+    "test:consistency": "node test/consistency.test.js",
+    "test:ui": "node test/ui.smoke.js",
+    "check": "node --check js/catalog.js && node --check js/fixtures.js && node --check js/model.js && node --check js/io.js && node --check js/app.js && node --check test/model.test.js && node --check test/io.test.js && node --check test/fixture.test.js && node --check test/consistency.test.js && node --check test/ui.smoke.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

@@ -1,62 +1,111 @@
-# Agent TCO — generic cost model for the Copilot Studio stack
+# Agent TCO — modèle de coût complet pour la stack Copilot Studio
 
-A dependency-free web app that **decomposes and anticipates** the cost of any agent built on the Microsoft Copilot Studio / Power Platform stack. It is **not** tied to any single use case: the PDE→TSA workbook is used only as a **validation fixture** proving the generic engine computes correctly.
+Application web sans dépendances qui **décompose et anticipe** le coût d’un agent Copilot Studio / Power Platform, puis mutualise la facturation d’un portefeuille multi-agents. Le classeur PDE→TSA est uniquement une **fixture de validation** : il ne pilote pas le moteur.
 
-## Principle
+## Principe
 
+```text
+coût mensuel = Σ lignes fixes + Σ (driver de volume × consommation unitaire × prix sourcé)
+crédits facturables = max(0, crédits bruts actifs − capacités contractuelles incluses)
+TCO nominal = Σ coûts mensuels
+TCO actualisé = Σ coût mensuel / (1 + taux annuel)^(mois / 12)
 ```
-monthly cost = Σ fixed lines (platform base) + Σ (volume driver × unit consumption × sourced unit price)
-projected month by month over the horizon, with user ramp-up and storage growth
-```
 
-Three strictly separated layers:
+Trois couches strictement séparées :
 
-1. **Price catalog** (`js/catalog.js` → `PRICES`) — the only hard numbers; each with unit, currency, source, verification status (`provided` / `hypothesis` / `to-verify`) and doc link. Baseline rule kept: no price without proof.
-2. **Volume drivers** (`DRIVERS`) — the only business inputs: messages/month, runs/month, users per license type (+ ramp), token profile per message (MS meta prompt, RAG, history, user input, output), storage initial + growth, benefits, savings target. All measurable on a pilot.
-3. **Baseline components** (`COMPONENTS`) — the exact 16-component catalog from the technical baseline; each maps to the cost lines it activates. `écarté` zeroes its lines.
+1. **Catalogue de prix** (`js/catalog.js` → `PRICES`) : seuls chiffres durs, avec unité, devise, source, statut (`provided` / `hypothesis` / `to-verify`) et lien documentaire. Règle maintenue : aucun prix sans preuve.
+2. **Drivers de volume** (`DRIVERS`) : messages, runs, utilisateurs, rampes, profil de tokens, stockage, environnements hors PROD, bénéfices et hypothèses financières.
+3. **Composants du baseline** (`COMPONENTS`) : les 16 composants techniques ; le statut `écarté` met à zéro leurs lignes de coût.
 
-Cost lines (`LINES`) are declared per component and behavior (fixed/variable) and category (license / credits / storage / run / one-time).
+Les lignes (`LINES`) portent une catégorie, un comportement fixe/variable, un composant et une formule explicite.
 
-## Run
+## Exécuter
 
-No build, no dependencies: open `index.html` in a browser, or `python3 -m http.server 8000` → `http://localhost:8000`.
-
-## Tabs
-
-1. **Price catalog** — sourced unit prices (Copilot Credits PAYG/prepaid/packs, credit rates per 1k input vs output tokens, licenses per type, Dataverse/SharePoint per GB, run/build, FX).
-2. **Baseline — 16 components** — status matrix; live run-rate cost per component.
-3. **Volumes & growth** — all drivers incl. token profile and ramp.
-4. **Projection / TCO** — year-by-year table + chart, run-rate KPIs, fixed vs variable split, per-line detail with formulas, per-component breakdown, unit economics (€/message, €/user, €/run, €/terminal), benefits & ROI / breakeven.
-5. **Scenarios & sensitivities** — low/base/high volume factors; one-way tables (messages, storage growth, users, input-token rate); realization × attributable-share grid.
-6. **Validation** — replays the PDE→TSA fixture (`js/fixtures.js`) through the generic engine and compares against the reference workbook values (run-rate €17,830.80, net −€14,530.80, ROI −81.49 %, breakeven 0.363 %, target scenario €585,469.20 / ROI 32.83, sensitivities…), showing OK/ÉCART per control.
-7. **Sources & limits** — provenance of every price + standing rules.
-
-Exports (header): JSON (inputs + results), CSV (run-rate lines), Markdown report.
-
-## Verify
+Aucun build et aucune dépendance : ouvrir `index.html`, ou servir uniquement en loopback :
 
 ```bash
-node test/model.test.js     # generic engine unit tests
-node test/fixture.test.js   # engine vs PDE→TSA reference workbook (validation fixture)
-node test/ui.smoke.js       # headless render of all 7 tabs + live recompute
+python3 -m http.server 8000 --bind 127.0.0.1
 ```
+
+Puis ouvrir `http://127.0.0.1:8000`.
+
+## Onglets
+
+1. **Catalogue de prix** — prix unitaires sourcés et modifiables.
+2. **Baseline — 16 composants** — matrice de statuts et coût run-rate par composant.
+3. **Volumes & croissance** — drivers métier, capacités incluses, rampes, hors PROD, inflation et actualisation.
+4. **Projection / TCO** — KPI annuels, TCO nominal et NPV, projection annuelle, optimisation PAYG/prépayé, détail des lignes et ROI nominal.
+5. **Scénarios & sensibilités** — scénarios bas/central/haut, sensibilités dérivées des valeurs courantes et tornado priorisant les drivers.
+6. **Validation & cohérence** — trois fixtures indépendantes et invariants de la saisie courante ; contrôles portefeuille lorsqu’il est actif.
+7. **Portefeuille multi-agents** — profils figés, facturation tenant commune, ventilation par agent et comparaison aux calculs séparés.
+8. **Sources & limites** — provenance de chaque prix et conventions de calcul.
+
+## Conventions de calcul
+
+- **Facturation des crédits** : `payg`, `prepaid` ou `compare`. Le mode `compare` affiche les deux options et retient explicitement la moins chère du mois ; le mode appliqué est visible dans les KPI et les exports.
+- **Capacités M365 incluses** : déduites des crédits bruts et plafonnées à la consommation. La valeur par défaut est 0 tant que la capacité contractuelle n’est pas prouvée.
+- **Prépayé** : par défaut, les packs sont calculés chaque mois sans report. Le mode `full` cumule les crédits et les packs facturés mensuellement ; c’est une hypothèse à valider contractuellement.
+- **Environnements hors PROD** : le nombre d’environnements et le facteur de volume s’appliquent aux crédits et au stockage. Les coûts fixes par environnement sont saisis séparément ; les licences utilisateurs ne sont pas dupliquées.
+- **Rampes** : utilisateurs et volumes ont des rampes linéaires indépendantes.
+- **Inflation** : composition mensuelle de tous les prix à partir du mois 2.
+- **NPV** : actualisation des coûts en fin de mois. Les bénéfices et ROI run-rate restent nominaux.
+- **Portefeuille** : chaque ajout fige les paramètres de l’agent courant. La facturation des crédits, la capacité PAYG, le FX, l’inflation, l’actualisation et l’horizon communs viennent des paramètres courants. Les coûts communs sont ventilés au prorata des crédits facturables, ou à parts égales si la consommation est nulle. Le moteur compare aussi le portefeuille à des calculs séparés avec les mêmes paramètres communs. À mode fixe, la mutualisation ne doit pas augmenter le coût. En mode `compare`, un écart négatif est possible lorsque les agents préfèreraient des modes différents séparément ; il est affiché comme un arbitrage, pas comme une incohérence.
+
+## Import, persistance et exports
+
+- La saisie et le portefeuille sont persistés dans `localStorage` (clé `agent-tco-coster-v2`).
+- **Importer JSON** valide les paramètres, bornes, listes et statuts ; les valeurs ajustées sont signalées et les contenus affichés sont échappés.
+- **Exporter JSON** contient les entrées, les statuts, le résumé, toute la projection mensuelle/annuelle, les lignes run-rate et le portefeuille.
+- **CSV lignes** exporte le run-rate ; **CSV projection** exporte les lignes mensuelles et annuelles avec crédits et NPV.
+- **Rapport Markdown** contient les KPI, l’optimisation de facturation, les projections, scénarios, lignes et sources.
+
+## Vérifier
+
+```bash
+npm test           # moteur, IO, fixtures, 36 scénarios de cohérence et smoke UI
+npm run check      # syntaxe de tous les fichiers JavaScript
+```
+
+Commandes individuelles :
+
+```bash
+node test/model.test.js     # règles unitaires, portefeuille et invariants
+node test/io.test.js        # round-trip, validation et échappement
+node test/fixture.test.js   # moteur vs trois références indépendantes
+node test/consistency.test.js # matrice de 36 scénarios single + portefeuille
+node test/ui.smoke.js       # 8 onglets, saisies, persistance, import et exports
+```
+
+La CI GitHub Actions exécute `npm test` et `npm run check` sur chaque push et pull request.
 
 ## Structure
 
-```
-index.html            app shell
-styles.css            dark UI
-js/catalog.js         price catalog + volume drivers + cost lines + 16 components + scenarios
-js/fixtures.js        validation fixtures (PDE→TSA example + expected workbook values)
-js/model.js           engine: computeMonth / project / summarize / scenarios / sensitivity / validateFixture
-js/app.js             UI controller (7 tabs, live recompute, exports)
-test/                model.test.js, fixture.test.js, ui.smoke.js
+```text
+index.html                 coquille accessible en français
+styles.css                 UI sombre, responsive et impression
+package.json               scripts de test et de vérification
+.github/workflows/ci.yml   CI GitHub Actions
+js/catalog.js              prix, drivers, lignes, composants et scénarios
+js/fixtures.js             trois fixtures de validation indépendantes
+js/model.js                moteur mensuel, TCO/NPV, sensibilités et portefeuille
+js/io.js                   import validé, échappement et export complet
+js/app.js                  contrôleur UI, persistance et exports
+test/                      tests unitaires, fixtures, IO, cohérence et smoke UI
 ```
 
-## Cost decomposition axes
+## Axes de décomposition
 
-- **Behavior**: fixed (licenses, PAYG capacity, run provisions, one-time build) vs variable (credits, storage growth).
-- **Category**: license / credits / storage / run / one-time.
-- **Component**: any of the 16 baseline components.
-- **Unit economics**: per message, per user, per run, per GB, per business terminal.
-- **Time**: monthly series → annual totals → multi-year TCO, with ramp-up and storage growth.
+- **Comportement** : fixe vs variable.
+- **Catégorie** : licence / crédits / stockage / run / one-time.
+- **Composant** : l’un des 16 composants du baseline.
+- **Économie unitaire** : par message, utilisateur, run, Go ou terminal.
+- **Temps** : série mensuelle → totaux annuels → TCO nominal et actualisé.
+- **Portefeuille** : coût direct par agent + coûts tenant communs ventilés.
+
+## Limites permanentes
+
+- « Présent dans la stack » n’implique pas « requis ».
+- Les volumes et profils de tokens sont à mesurer sur le pilote.
+- Le stockage Dataverse se mesure en base + log + fichiers.
+- Les capacités incluses, le report prépayé et les tarifs différentiés restent à prouver contractuellement.
+- La cible de savings est un objectif ; son attribution se valide avec Procurement / Finance.
