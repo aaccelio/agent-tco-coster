@@ -3,42 +3,48 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Agent TCO — Copilot Studio stack cost model</title>
+<title>Agent TCO — modèle de coût complet Copilot Studio</title>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <header class="topbar">
   <div class="title-block">
-    <h1>Agent TCO — generic cost model for the Copilot Studio stack</h1>
-    <p class="subtitle">Cost = sourced unit prices × volume drivers × retained baseline components, projected month by month. The PDE→TSA workbook is used only as a validation fixture, never as the model. Every price carries a source and a verification status — no invented numbers.</p>
+    <h1>Agent TCO — modèle de coût complet pour la stack Copilot Studio</h1>
+    <p class="subtitle">Coût = prix unitaires sourcés × volumes × composants retenus, projeté mois par mois. Le classeur PDE→TSA est uniquement une fixture de validation. Chaque prix porte une source et un statut de vérification — aucun chiffre inventé.</p>
   </div>
   <div class="actions">
-    <button id="btn-export-json" title="Download inputs + results as JSON">Export JSON</button>
-    <button id="btn-export-csv" title="Download the run-rate cost lines as CSV">Export CSV</button>
-    <button id="btn-export-md" title="Download a Markdown report">Export report (.md)</button>
-    <button id="btn-reset" class="secondary" title="Restore catalog defaults">Reset defaults</button>
+    <button id="btn-import" type="button" class="secondary">Importer JSON</button>
+    <input class="file-input" type="file" id="import-json" accept="application/json,.json" aria-label="Importer un fichier JSON Agent TCO">
+    <button id="btn-export-json" type="button" title="Télécharger les entrées, les résultats et toute la projection en JSON">Exporter JSON</button>
+    <button id="btn-export-csv" type="button" title="Télécharger les lignes de coût run-rate en CSV">CSV lignes</button>
+    <button id="btn-export-projection-csv" type="button" title="Télécharger les projections mensuelles et annuelles en CSV">CSV projection</button>
+    <button id="btn-export-md" type="button" title="Télécharger un rapport Markdown">Rapport Markdown</button>
+    <button id="btn-reset" type="button" class="secondary" title="Restaurer les valeurs du catalogue">Réinitialiser</button>
   </div>
 </header>
+<div id="app-message" class="app-message" role="status" aria-live="polite"></div>
 
-<nav class="tabs" id="tabs">
-  <button data-tab="prices">1 · Price catalog</button>
-  <button data-tab="components">2 · Baseline — 16 components</button>
-  <button data-tab="volumes">3 · Volumes &amp; growth</button>
-  <button data-tab="projection" class="active">4 · Projection / TCO</button>
-  <button data-tab="scenarios">5 · Scenarios &amp; sensitivities</button>
-  <button data-tab="validation">6 · Validation (PDE→TSA fixture)</button>
-  <button data-tab="sources">7 · Sources &amp; limits</button>
+<nav class="tabs" id="tabs" role="tablist" aria-label="Sections du modèle">
+  <button type="button" id="tab-prices" data-tab="prices" role="tab" aria-selected="false" aria-controls="content">1 · Catalogue de prix</button>
+  <button type="button" id="tab-components" data-tab="components" role="tab" aria-selected="false" aria-controls="content">2 · Baseline — 16 composants</button>
+  <button type="button" id="tab-volumes" data-tab="volumes" role="tab" aria-selected="false" aria-controls="content">3 · Volumes &amp; croissance</button>
+  <button type="button" id="tab-projection" data-tab="projection" role="tab" aria-selected="true" aria-controls="content" class="active">4 · Projection / TCO</button>
+  <button type="button" id="tab-scenarios" data-tab="scenarios" role="tab" aria-selected="false" aria-controls="content">5 · Scénarios &amp; sensibilités</button>
+  <button type="button" id="tab-validation" data-tab="validation" role="tab" aria-selected="false" aria-controls="content">6 · Validation &amp; cohérence</button>
+  <button type="button" id="tab-portfolio" data-tab="portfolio" role="tab" aria-selected="false" aria-controls="content">7 · Portefeuille multi-agents</button>
+  <button type="button" id="tab-sources" data-tab="sources" role="tab" aria-selected="false" aria-controls="content">8 · Sources &amp; limites</button>
 </nav>
 
-<main id="content"></main>
+<main id="content" role="tabpanel" aria-labelledby="tab-projection" tabindex="0"></main>
 
 <footer class="footer">
-  <span>Baseline rule: never announce a price, quota, license or region without proof — “to verify” items need a targeted test in the tenant before committing.</span>
+  <span>Règle du baseline : ne jamais annoncer un prix, quota, licence ou région sans preuve — les éléments « à vérifier » nécessitent un test ciblé dans le tenant avant engagement.</span>
 </footer>
 
 <script src="js/catalog.js"></script>
 <script src="js/fixtures.js"></script>
 <script src="js/model.js"></script>
+<script src="js/io.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>
